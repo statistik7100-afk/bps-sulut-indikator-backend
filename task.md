@@ -1,0 +1,25 @@
+# Progres Pengerjaan Backend BFF BPS Sulut
+
+- [x] Task 1: Inisialisasi Proyek Serverless / Node.js
+  - [x] Buat folder `backend`
+  - [x] Inisialisasi npm package dan tsconfig
+  - [x] Install dependencies (express, axios, dotenv, cors, express-rate-limit)
+- [x] Task 2: Migrasi Konfigurasi & Tipe Data
+  - [x] Migrasikan `types.ts` ke `backend/src/types/index.ts`
+  - [x] Migrasikan `BASELINE_INDICATORS_V2` ke `backend/src/config/baseline.ts`
+- [x] Task 3: Service Penarikan Data Mentah BPS (Raw Fetcher)
+  - [x] Buat `backend/src/services/bpsFetcher.ts`
+  - [x] Pindahkan loop fetching API BPS
+  - [x] Optimasi parallel fetching menggunakan `Promise.all` dan bypass SSL invalid BPS
+- [x] Task 4: Service Transformasi Data
+  - [x] Buat `backend/src/services/dataTransformer.ts`
+  - [x] Pindahkan logika grouping, matching, dan card-builder
+- [x] Task 5: Implementasi Mekanisme Caching & Keamanan
+  - [x] Buat `backend/src/services/cache.ts` dengan TTL 12 jam
+  - [x] Tambahkan verifikasi shared secret token (App Token)
+  - [x] Pasang middleware Rate Limiting (maks 30 req/menit per IP)
+- [x] Task 6: Pembuatan Endpoint API Utama
+  - [x] Lengkapi `backend/src/index.ts` dengan route `GET /api/v1/poster` dan `/health`
+- [x] Task 7: Pengujian & Konfigurasi Deployment
+  - [x] Buat file `vercel.json`
+  - [x] Uji secara lokal dan catat hasil

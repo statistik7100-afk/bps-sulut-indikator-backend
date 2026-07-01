@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BPS Sulut - Admin Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/admin/css/style.css" />
+  <!-- Feather Icons for lightweight SVG icons -->
+  <script src="https://unpkg.com/feather-icons"></script>
+</head>
+<body>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toast-container"></div>
+
+  <!-- LOGIN SCREEN -->
+  <div id="login-screen" class="screen flex-center">
+    <div class="glass-card login-box">
+      <div class="login-header">
+        <i data-feather="lock" class="icon-large text-primary"></i>
+        <h2>Admin Access</h2>
+        <p>BPS Sulawesi Utara - Indikator Mobile</p>
+      </div>
+      <form id="login-form">
+        <div class="form-group">
+          <label for="app-token">App Secret Token</label>
+          <input type="password" id="app-token" placeholder="Masukkan token rahasia..." required />
+        </div>
+        <button type="submit" class="btn btn-primary w-full">
+          <i data-feather="log-in"></i> Masuk
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- DASHBOARD SCREEN -->
+  <div id="dashboard-screen" class="screen hidden">
+    <!-- Navbar -->
+    <nav class="navbar glass-panel">
+      <div class="nav-brand">
+        <i data-feather="bar-chart-2" class="text-primary"></i>
+        <h1>BPS Sulut CMS</h1>
+      </div>
+      <div class="nav-actions">
+        <button id="btn-logout" class="btn btn-secondary btn-sm">
+          <i data-feather="log-out"></i> Logout
+        </button>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="dashboard-main">
+      <!-- Toolbar -->
+      <div class="toolbar">
+        <div class="search-box">
+          <i data-feather="search"></i>
+          <input type="text" id="search-input" placeholder="Cari indikator (Cth: Inflasi, NTP)..." />
+        </div>
+        <div class="filter-box">
+          <select id="category-filter">
+            <option value="all">Semua Kategori</option>
+            <option value="Statistik Ekonomi">Statistik Ekonomi</option>
+            <option value="Statistik Demografi & Sosial">Sosial & Demografi</option>
+            <option value="Statistik Lingkungan Hidup & Multi-Domain">Lingkungan & Multi-Domain</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Indicators Grid -->
+      <div class="indicators-header">
+        <h2>Daftar Indikator Utama</h2>
+        <span id="indicators-count" class="badge">Memuat...</span>
+      </div>
+      
+      <div id="indicators-list" class="indicators-grid">
+        <!-- Kartu indikator akan dirender oleh JavaScript di sini -->
+      </div>
+    </main>
+
+    <!-- Overlay untuk Drawer -->
+    <div id="drawer-overlay" class="hidden"></div>
+
+    <!-- DETAIL DRAWER (Panel Kanan) -->
+    <aside id="detail-drawer" class="drawer">
+      <div class="drawer-header glass-panel">
+        <div class="drawer-title">
+          <h3 id="drawer-title-text">Edit Indikator</h3>
+          <span id="drawer-status-badge" class="badge badge-success">API Asli</span>
+        </div>
+        <button id="btn-close-drawer" class="icon-btn" aria-label="Tutup">
+          <i data-feather="x"></i>
+        </button>
+      </div>
+
+      <div class="drawer-content">
+        <!-- Form Override Manual -->
+        <section class="drawer-section">
+          <div class="section-header">
+            <h4><i data-feather="edit-3"></i> Override Manual</h4>
+            <p class="section-desc">Timpa nilai yang didapat dari API BPS.</p>
+          </div>
+          <form id="override-form">
+            <div class="form-group">
+              <label>Judul Tampilan (Opsional)</label>
+              <input type="text" id="input-title" placeholder="Cth: Inflasi (y-on-y)" />
+            </div>
+            <div class="form-row">
+              <div class="form-group w-50">
+                <label>Nilai Angka</label>
+                <input type="number" step="any" id="input-value" placeholder="Cth: 120.5" />
+              </div>
+              <div class="form-group w-50">
+                <label>Satuan</label>
+                <input type="text" id="input-unit" placeholder="Cth: Persen" />
+              </div>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="btn-save-override">Simpan Override</button>
+              <button type="button" class="btn btn-danger" id="btn-reset-override">Reset ke Asli</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Divider -->
+        <hr class="divider" />
+
+        <!-- Form Data Series (Historis) -->
+        <section class="drawer-section">
+          <div class="section-header">
+            <h4><i data-feather="trending-up"></i> Data Series (Historis)</h4>
+            <p class="section-desc">Masukkan data historis untuk grafik di aplikasi mobile.</p>
+          </div>
+          
+          <!-- BPS Dynamic Helper Tool -->
+          <div class="bps-helper-box">
+            <h5>Pencarian BPS Dynamic (Helper)</h5>
+            <div class="form-row">
+              <input type="text" id="helper-varid" placeholder="ID Variabel (Cth: 653)" />
+              <input type="text" id="helper-th" placeholder="Tahun (Cth: 125;126)" />
+              <button type="button" id="btn-search-bps" class="btn btn-secondary btn-sm">Cari</button>
+            </div>
+            <div id="helper-result" class="helper-result hidden"></div>
+          </div>
+
+          <!-- Tabel Editor Series -->
+          <form id="series-form">
+            <div class="table-responsive">
+              <table class="series-table">
+                <thead>
+                  <tr>
+                    <th>Periode (Label)</th>
+                    <th>Nilai</th>
+                    <th width="40">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="series-tbody">
+                  <!-- Baris akan di-render via JS -->
+                </tbody>
+              </table>
+            </div>
+            <button type="button" id="btn-add-series-row" class="btn btn-outline btn-sm w-full mt-2">
+              <i data-feather="plus"></i> Tambah Baris Kosong
+            </button>
+            
+            <div class="form-actions mt-4">
+              <button type="submit" class="btn btn-primary w-full" id="btn-save-series">Simpan Data Series</button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </aside>
+  </div>
+
+  <script src="/admin/js/api.js" type="module"></script>
+  <script src="/admin/js/ui.js" type="module"></script>
+  <script src="/admin/js/app.js" type="module"></script>
+  <script>
+    feather.replace();
+  </script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+  engineType = "library"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model IndicatorOverride {
+  id           String   @id @default(uuid())
+  indicator_id Int      @unique
+  title        String?
+  value        Float?
+  unit         String?
+  updated_at   DateTime @default(now())
+}
+
+model IndicatorSeries {
+  id           String   @id @default(uuid())
+  indicator_id Int
+  period_label String
+  value        Float
+  updated_at   DateTime @default(now())
+
+  @@unique([indicator_id, period_label])
+}
